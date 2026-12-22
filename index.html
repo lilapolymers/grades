@@ -2,27 +2,859 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lila Polymers · Product List</title>
+<meta name="description" content="Lila Polymers product and grade list. Commodity to Specialty, All Under One Roof.">
 <meta name="theme-color" content="#2E2E2E">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script>
+/* =====================================================================
+   SETTINGS: the only block you should need to edit.
+   ===================================================================== */
+const CONFIG = {
+  // How "Request TDS / Price" works. One of:
+  //   'whatsapp'        opens WhatsApp with a pre-filled message
+  //   'form'            short form, saved as a lead (needs leadStore below)
+  //   'form+whatsapp'   short form saved as a lead, then opens WhatsApp
+  //   'email'           opens the visitor's mail app with a pre-filled email
+  contactMethod: 'whatsapp',
+
+  // Country code + number, digits only.
+  whatsappNumber: '919867744175',
+
+  // PLACEHOLDER, replace.
+  email: 'support@lilapolymers.com',
+
+  // PDF of the full list, uploaded next to this page. Leave '' to hide the button.
+  pdfUrl: '',
+
+  eventLine: 'Plastivision 2027 · Hall 6, Stall B10.1',
+
+  // Where form leads are saved (Firestore REST, no SDK). Only used by the
+  // 'form' and 'form+whatsapp' methods. Use a SEPARATE Firebase project from
+  // lila-quotes so this public page never carries the internal project's key.
+  leadStore: { projectId: '', apiKey: '', collection: 'expo_leads' }
+};
+</script>
+
 <style>
+  :root{
+    --orange:#D2650A; --orange-dk:#A94F06; --orange-tint:#FBEFE5;
+    --charcoal:#2E2E2E; --ink:#2E2E2E; --muted:#6F6A64; --line:#E7E1D9;
+    --bg:#F7F5F2; --card:#FFFFFF; --green:#1F8A5B; --green-tint:#E5F4EC;
+    --r:14px;
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#2E2E2E;color:#fff;font-family:Inter,system-ui,sans-serif;padding:24px;text-align:center}
-  .logo{font-family:Montserrat,sans-serif;font-weight:800;font-size:26px;letter-spacing:.5px}
-  .logo span{color:#D2650A}
-  h1{font-family:Montserrat,sans-serif;font-weight:700;font-size:20px;margin:18px 0 8px}
-  h1 em{font-style:normal;color:#D2650A}
-  p{color:rgba(255,255,255,.7);font-size:14px;line-height:1.5}
-  a{display:inline-block;margin-top:22px;background:#D2650A;color:#fff;text-decoration:none;font-family:Montserrat,sans-serif;font-weight:700;padding:12px 20px;border-radius:10px}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  h1,h2,h3,.mont{font-family:Montserrat,system-ui,sans-serif}
+  button{font:inherit;cursor:pointer}
+  a{color:inherit}
+
+  /* Header */
+  .top{background:var(--charcoal);color:#fff;padding:22px 18px 18px}
+  .top-in{max-width:1100px;margin:0 auto}
+  .brand{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+  .logo{font-family:Montserrat;font-weight:800;letter-spacing:.5px;font-size:20px;white-space:nowrap}
+  .logo span{color:var(--orange)}
+  .event{font-size:11.5px;font-weight:600;background:rgba(255,255,255,.1);padding:5px 10px;border-radius:999px;white-space:nowrap}
+  .tagline{font-family:Montserrat;font-weight:700;font-size:22px;line-height:1.2;margin-top:16px}
+  .tagline em{font-style:normal;color:var(--orange)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+  .stat b{display:block;font-family:Montserrat;font-weight:800;font-size:20px;color:var(--orange);line-height:1}
+  .stat small{font-size:11px;color:rgba(255,255,255,.7)}
+  .reach{font-size:12px;color:rgba(255,255,255,.65);margin-top:12px}
+
+  /* Controls */
+  .controls{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 18px 8px}
+  .controls-in{max-width:1100px;margin:0 auto}
+  .search{position:relative}
+  .search input{width:100%;padding:12px 40px 12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;background:#fff;color:var(--ink);outline:none;-webkit-appearance:none}
+  .search input:focus{border-color:var(--orange)}
+  .clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font-size:20px;width:32px;height:32px;display:none}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+  .chip.on{background:var(--orange);border-color:var(--orange);color:#fff}
+  .chips.types .chip{font-size:12px;padding:5px 10px}
+  .chips.types .chip.on{background:var(--charcoal);border-color:var(--charcoal)}
+  .meta{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);padding-top:8px}
+  .meta label{display:flex;align-items:center;gap:6px}
+  .meta input{accent-color:var(--orange);width:16px;height:16px}
+
+  /* List */
+  main{max-width:1100px;margin:0 auto;padding:14px 18px 24px}
+  .grid{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+  @media(min-width:1024px){.grid{grid-template-columns:1fr 1fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+  .card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .name{font-family:Montserrat;font-weight:700;font-size:16px;line-height:1.25}
+  .sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .sub .type{color:var(--orange-dk);font-weight:600}
+  .stock{flex:none;font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;white-space:nowrap}
+  .stock.in{background:var(--green-tint);color:var(--green)}
+  .stock.req{background:#F0EEEA;color:var(--muted)}
+  .specs{display:grid;grid-template-columns:auto auto 1fr;gap:4px 14px;font-size:13px}
+  .specs dt{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:600}
+  .specs dd{font-weight:500}
+  .app{font-size:13px;color:#4A4540}
+  .cta{margin-top:auto;border:0;background:var(--orange);color:#fff;border-radius:10px;padding:11px;font-family:Montserrat;font-weight:700;font-size:14px}
+  .cta:active{background:var(--orange-dk)}
+  .empty{text-align:center;color:var(--muted);padding:48px 12px}
+  .empty button{margin-top:12px;border:1.5px solid var(--orange);color:var(--orange);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600}
+
+  /* Bottom bar */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
+  .bar-in{max-width:1100px;margin:0 auto;display:flex;gap:8px}
+  .bar button,.bar a{flex:1;border-radius:10px;padding:12px;font-weight:700;font-family:Montserrat;font-size:14px;text-align:center;text-decoration:none}
+  .bar .talk{background:var(--charcoal);color:#fff;border:0}
+  .bar .pdf{background:#fff;color:var(--charcoal);border:1.5px solid var(--charcoal)}
+
+  /* Form sheet */
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none;align-items:flex-end;justify-content:center}
+  .sheet-bg.open{display:flex}
+  .sheet{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+  @media(min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:18px}}
+  .sheet h3{font-weight:700;font-size:18px}
+  .sheet .for{font-size:13px;color:var(--muted);margin:4px 0 14px}
+  .f{margin-bottom:10px}
+  .f label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+  .f input,.f textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;font-family:inherit;outline:none;-webkit-appearance:none}
+  .f input:focus,.f textarea:focus{border-color:var(--orange)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .sheet .actions{display:flex;gap:8px;margin-top:6px}
+  .sheet .actions button{flex:1;border-radius:10px;padding:12px;font-weight:700;font-family:Montserrat}
+  .btn-main{background:var(--orange);color:#fff;border:0}
+  .btn-sec{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  .err{color:#B3261E;font-size:13px;min-height:18px;margin-top:6px}
+  .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--charcoal);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;display:none;max-width:90vw;text-align:center}
+
+  footer{max-width:1100px;margin:0 auto;padding:6px 18px 20px;font-size:11.5px;color:var(--muted)}
+
+  /* Print: Chrome on a laptop > Print > Save as PDF gives the full list */
+  @media print{
+    body{background:#fff;padding:0;font-size:10.5px}
+    .controls,.bar,.cta,.sheet-bg,.toast{display:none!important}
+    .top{background:#fff;color:var(--ink);padding:0 0 10px;border-bottom:2px solid var(--orange)}
+    .stat small,.reach{color:var(--muted)}
+    .event{background:none;border:1px solid var(--line)}
+    main{padding:10px 0}
+    .grid{grid-template-columns:1fr 1fr 1fr;gap:6px}
+    .card{break-inside:avoid;padding:8px;border-radius:6px;gap:5px}
+    .name{font-size:12px}
+  }
 </style>
 </head>
 <body>
-  <div>
-    <div class="logo">LILA <span>POLYMERS</span></div>
-    <h1>Commodity to Specialty, <em>All Under One Roof</em></h1>
-    <p>Our full product list is coming soon.<br>Meet us at Plastivision 2027 · Hall 6, Stall B10.1</p>
-    <a href="https://lilapolymers.com">Visit lilapolymers.com</a>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="logo">LILA <span>POLYMERS</span></div>
+      <div class="event" id="eventLine"></div>
+    </div>
+    <h1 class="tagline">Commodity to Specialty, <em>All Under One Roof</em></h1>
+    <div class="stats">
+      <div class="stat"><b>36+</b><small>Years</small></div>
+      <div class="stat"><b>36+</b><small>Countries</small></div>
+      <div class="stat"><b>1500+</b><small>Customers</small></div>
+      <div class="stat"><b>10+</b><small>Global principals</small></div>
+    </div>
+    <p class="reach">Offices: Mumbai, Vadodara · Stock points: Mumbai, Daman, Ahmedabad, Mundra, Gurgaon</p>
   </div>
+</header>
+
+<div class="controls">
+  <div class="controls-in">
+    <div class="search">
+      <input id="q" type="search" placeholder="Search grade, polymer, application" autocomplete="off" enterkeyhint="search" aria-label="Search">
+      <button class="clear" id="clearQ" aria-label="Clear search">×</button>
+    </div>
+    <div class="chips" id="segChips" role="tablist" aria-label="Application"></div>
+    <div class="chips types" id="typeChips" aria-label="Polymer type"></div>
+    <div class="meta">
+      <span id="count"></span>
+      <label><input type="checkbox" id="stockOnly"> In stock only</label>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="grid" id="list"></div>
+</main>
+
+<footer>
+  Specifications are typical values for reference only, not for specification purposes. Ask our team for the current TDS.
+</footer>
+
+<div class="bar">
+  <div class="bar-in">
+    <button class="talk" id="talkBtn">Talk to our team</button>
+    <a class="pdf" id="pdfBtn" href="#" download>Download full list (PDF)</a>
+  </div>
+</div>
+
+<div class="sheet-bg" id="sheetBg" aria-hidden="true">
+  <form class="sheet" id="leadForm" novalidate>
+    <h3>Request TDS / Price</h3>
+    <p class="for" id="formFor"></p>
+    <div class="f"><label for="fName">Your name *</label><input id="fName" autocomplete="name" required></div>
+    <div class="f"><label for="fCompany">Company *</label><input id="fCompany" autocomplete="organization" required></div>
+    <div class="row2">
+      <div class="f"><label for="fPhone">Mobile / WhatsApp *</label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" required></div>
+      <div class="f"><label for="fCity">City</label><input id="fCity" autocomplete="address-level2"></div>
+    </div>
+    <div class="f"><label for="fNote">Monthly quantity or note (optional)</label><textarea id="fNote" rows="2"></textarea></div>
+    <div class="err" id="fErr"></div>
+    <div class="actions">
+      <button type="button" class="btn-sec" id="fCancel">Cancel</button>
+      <button type="submit" class="btn-main" id="fSubmit">Send request</button>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- =====================================================================
+     PRODUCT DATA. Generated by build-page.js from your curated CSV.
+     Columns: display, name, polymer_type, brand, mfi, density, process,
+              application, segments, stock
+     display  = grade | family   (family rows never carry a grade name, brand or specs)
+     segments = any of packaging|wire-cable|raffia-pvc-ep|others, separated by |
+     The rows below are SAMPLES for layout only.
+     ===================================================================== -->
+<script type="text/csv" id="product-data">
+display,name,polymer_type,brand,mfi,density,process,application,segments,stock
+family,ABS injection moulding grades,ABS,,,,Injection moulding,Injection Molding for White goods,raffia-pvc-ep,On request
+grade,MG47F NA1001148 CYCOLAC,ABS,SABIC,5.6 (230°C/3.8 kg),1.04,Injection moulding,Injection Molding for white goods.,raffia-pvc-ep,On request
+grade,ECOFLEX BATCH C BLACK,Biopolymers,BASF,,,Film extrusion,"Biodegradable packaging, disposable cutlery, food containers and compostable films",packaging,On request
+grade,ECOFLEX BATCH SL05,Biopolymers,BASF,,,Film extrusion,"Biodegradable packaging, disposable cutlery, food containers and compostable films",packaging,On request
+grade,ECOVIO 50 P1606,Biopolymers,BASF,,,Film extrusion,"Compostable films, biodegradable bags and flexible packaging applications",packaging,On request
+grade,ECOVIO F1280,Biopolymers,BASF,,,Film extrusion,"Compostable films, biodegradable bags and flexible packaging applications",packaging,On request
+grade,ECOVIO F2330,Biopolymers,BASF,,,Film extrusion,"Compostable films, biodegradable bags and flexible packaging applications",packaging,On request
+grade,ECOVIO F23B1,Biopolymers,BASF,,,Film extrusion,"Compostable films, biodegradable bags and flexible packaging applications",packaging,On request
+grade,ECOVIO M2351,Biopolymers,BASF,,,Film extrusion,"Compostable films, biodegradable bags and flexible packaging applications",packaging,On request
+grade,AFFINITY EG 8100G,Specialty resins,Dow,1,0.87,Film extrusion,MULTILAYER FILM APPLICATION,packaging,In stock
+grade,AFFINITY PF 7266G,Specialty resins,Dow,2.5,0.885,Film extrusion,MULTILAYER FILM APPLICATION,packaging,On request
+grade,AFFINITY PL 1845G,Specialty resins,Dow,3.5,0.91,Film extrusion,MULTILAYER FILM APPLICATION,packaging,On request
+grade,AFFINITY PL 1850G,Specialty resins,Dow,,,Film extrusion,MULTILAYER FILM APPLICATION,packaging,On request
+grade,AFFINITY PL 1881G,Specialty resins,Dow,1,0.904,Film extrusion,MULTILAYER FILM APPLICATION,packaging,In stock
+grade,AFFINITY PT 1450G1P,Specialty resins,Dow,7.5,0.902,Film extrusion,MULTILAYER FILM APPLICATION,packaging,In stock
+grade,AMPLIFY TY 1057H,Specialty resins,Dow,3,0.912,Film extrusion,MULTILAYER FILM APPLICATION,packaging,On request
+grade,APPEEL 20D828 PEELABLE RESIN,Specialty resins,Dow,13,1.02,Film extrusion,Use in sealent layer Easy peel lidding film for All substare as this is universal grade,packaging,On request
+grade,APPEEL 20D855 PEELABLE RESIN,Specialty resins,Dow,8,,Film extrusion,"Use in sealent layer Easy peel lidding film for base substrate like PP, PET,PS, PVC",packaging,In stock
+grade,APPEEL 20D954 PEELABLE RESIN,Specialty resins,Dow,7.9,1.006,Film extrusion,"Use in sealent layer Easy peel lidding film for base substrate like PP, PET,PS, PVC",packaging,In stock
+grade,APPEEL TM 20D752 PEELABLE RESIN,Specialty resins,Dow,4,0.98,Film extrusion,Use in sealent layer Easy peel lidding film for PE substrate & self,packaging,In stock
+grade,APPEEL TM 55010 PEELABLE RESIN,Specialty resins,Dow,2,0.92,Film extrusion,Use in sealent layer Easy peel lidding film for PP substrate with steralisation process,packaging,In stock
+grade,BYNEL 22E757 ADHESIVE RESIN,Specialty resins,Dow,8,0.94,Compounding / adhesion,"Use to Adhere PE,PP,PET & Paper",others,On request
+grade,BYNEL 40E1053,Specialty resins,Dow,2,0.958,Film extrusion,Tie Resin for Nylon/EVOH based film mostly use for Oil Packaging,packaging,In stock
+grade,BYNEL 4140 ADHESIVE RESIN,Specialty resins,Dow,,,Blow moulding,"Tie resin for Nylon/Evoh based barrier films, Such As Oil packaging, Multilayer blow moulded bottels.",packaging,In stock
+grade,BYNEL 4157 ADHESIVE RESIN,Specialty resins,Dow,,,Compounding / adhesion,As coupling agent in Compounding,others,On request
+grade,BYNEL 41E1057,Specialty resins,Dow,3,0.912,Blow moulding,"Tie resin for Nylon/Evoh based barrier films, Such As Oil packaging, Multilayer blow moulded bottels.",packaging,On request
+grade,BYNEL 41E687B,Specialty resins,Dow,,,Film extrusion,MULTILAYER FILM APPLICATION,packaging,On request
+grade,BYNEL 41E710 ADHESIVE RESIN,Specialty resins,Dow,2.7,0.922,Film extrusion,"Tie Resin for Nylon/EVOH based film mostly use for Oil Packaging, Lamitube, OHT Milk pouch",packaging,In stock
+grade,ELVALOY AC 2618,Specialty resins,Dow,6,0.93,Extrusion coating,Bonding agent in Extrusion lamination films structure mainly met pet,packaging,On request
+grade,HIMILAN SP-1500 RESIN,Specialty resins,Dow,0.8,1.05,Purging,Use to clean screw & Barrel of Extruder,others,In stock
+grade,HIMILAN SP-3000 RESIN,Specialty resins,Dow,2,1.03,Purging,Purging compound to clean screw & barrel of Extruder,others,On request
+grade,NUCREL 0411 HS RESIN,Specialty resins,Dow,11,0.93,Film extrusion,Use to Enhance bond between poly to met pet for laminates use for Snacks Packaging,packaging,In stock
+grade,NUCREL 30707 RESIN,Specialty resins,Dow,7,0.93,Film extrusion,"Use to enhance bond between poly & Aluminium foil eg, Lamitubes, Contraceptive packaging",packaging,In stock
+grade,NUCREL 3990 RESIN,Specialty resins,Dow,10,0.94,Film extrusion,"Use to achive  high bond strength , ex surface protection films, Aluminium foil",packaging,In stock
+grade,NUCREL AE RESIN,Specialty resins,Dow,10,0.92,Film extrusion,Use to Enhance bond between poly to met pet for laminates use for Snacks Packaging,packaging,In stock
+grade,SURLYN 1601,Specialty resins,Dow,,,Film extrusion,MULTILAYER FILM APPLICATION,packaging,On request
+grade,SURLYN 1650,Specialty resins,Dow,,,Film extrusion,MULTILAYER FILM APPLICATION,packaging,On request
+grade,SURLYN 1652SR RESIN,Specialty resins,Dow,5.4,0.94,Film extrusion,MULTILAYER FILM APPLICATION,packaging,In stock
+grade,SURLYN 1857,Specialty resins,Dow,4,0.94,Film extrusion,MULTILAYER FILM APPLICATION,packaging,On request
+grade,ELVAX 460,EVA,Dow,,,Film extrusion,EVA 18% for Film applications and shoe,packaging,On request
+family,EVA film grades,EVA,,,,Film extrusion,EVA 18% for Film applications and shoe,packaging,In stock
+grade,EVA LVS430,EVA,Lotte Chemical,2,,Film extrusion,EVA 18% for Film applications and shoe,packaging,On request
+family,EVA general purpose grades,EVA,,,,,,others,On request
+grade,EVA VA 900,EVA,Lotte Chemical,150,0.95,Film extrusion,EVA 18% for Film applications and shoe,packaging,On request
+grade,EVA VA800,EVA,Lotte Chemical,20,0.95,Film extrusion,Eva 28% for Film Application,packaging,On request
+grade,EVA VC 710,EVA,Lotte Chemical,20,0.958,Film extrusion,EVA 18% for Film applications and shoe,packaging,On request
+grade,EVA VS 410,EVA,Lotte Chemical,,,Film extrusion,EVA 18% for Film applications and shoe,packaging,On request
+grade,EVA VS430,EVA,Lotte Chemical,2.5,0.939,Film extrusion,EVA 18% for Film applications and shoe,packaging,On request
+family,EVOH film grades,EVOH,,,,Film extrusion,Barrier layer in multilayer food packaging films for oxygen and aroma protection,packaging,In stock
+grade,ELITE 5960G1,HDPE,Dow,0.85,0.962,Film extrusion,Enhanced Met Polymer for Film & Compounding Application,packaging,In stock
+grade,ELITE AT6900,HDPE,Dow,1.2,0.971,Film extrusion,Enhanced Met Polymer for Film & Compounding Application,packaging,In stock
+family,HDPE film grades,HDPE,,,,Film extrusion,HDPE HM Film Application,packaging,On request
+family,HDPE injection moulding grades,HDPE,,,,Injection moulding,HDPE Injection Molding,others,In stock
+family,LLDPE injection moulding grades,LLDPE,,,,Injection moulding,LLDPE Injection Molding for compounding,others,On request
+family,HDPE blow moulding grades,HDPE,,,,Blow moulding,HDPE Small Blow,others,On request
+grade,HDPE 0851,HDPE,SABIC,,,,,others,On request
+family,HDPE extrusion coating grades,HDPE,,,,Extrusion coating,LDPE lamination grade,packaging,On request
+grade,HDPE 17450N,HDPE,Dow,17,0.95,Injection moulding,HDPE Injection Molding,others,On request
+grade,HDPE 46GP003,HDPE,Reliance,0.3 (190°C/5 kg),0.948,Pipe extrusion,PE 100 pressure pipes,others,In stock
+grade,HDPE 46GP009,HDPE,Reliance,,,Pipe extrusion,"Pipes for drinking water, drip irrigation, sprinkler systems, industrial effluent etc. , Pesticide bottles,
+Sheets, DWC Pipes.",others,In stock
+grade,HDPE 52GB003,HDPE,Reliance,0.45 (190°C/5 kg),0.952,Blow moulding,,others,On request
+grade,HDPE ALATHON L4904,HDPE,Basell,0.04,0.949,Pipe extrusion,HDPE Pipe Grade Application,others,On request
+grade,HDPE ASRENE SP4808,HDPE,Chandra Asri,0.06,0.949,Pipe extrusion,HDPE Pipe Grade Application,others,On request
+grade,HDPE B5308,HDPE,SABIC,0.32 (190°C/5 kg),0.953,Blow moulding,HDPE Small Blow,others,On request
+grade,HDPE B5403,HDPE,SABIC,2.6 (190°C/21.6 kg),,Blow moulding,HDPE Large Blow,others,On request
+grade,HDPE B5429,HDPE,SABIC,,,Blow moulding,"Detergents, Bleach, Fabric softeners, Solvents, Paints etc.",others,On request
+grade,HDPE B56003,HDPE,Reliance,3 (190°C/5 kg),0.956,Blow moulding,,others,In stock
+family,HDPE general purpose grades,HDPE,,,,,HDPE general purpose application,others,On request
+grade,HDPE FI0750,HDPE,SABIC,7.5 (190°C/21.6 kg),,Film extrusion,HDPE Film Application,packaging,On request
+grade,HDPE FJ00952,HDPE,SABIC,0.05,,Film extrusion,HDPE Film Application,packaging,On request
+grade,HDPE HD5609AA,HDPE,Lotte Chemical,,,Tape extrusion,Ropes. - Tarpaulin covers - Mosquito nets and fishing nets. - Woven tapes.,raffia-pvc-ep,In stock
+family,HDPE pipe grades,HDPE,,,,Pipe extrusion,PE100 PIPE APPLICATION,others,On request
+grade,HDPE HF 1881,HDPE,Lotte Chemical,2,0.949,Injection moulding,HDPE Film application,others,On request
+grade,HDPE HOSTALEN ACP 5831D,HDPE,Basell,0.3,0.958,Blow moulding,HDPE Small Blow,others,On request
+grade,HDPE HOSTALEN CRP 100 BLACK,HDPE,Basell,0.23 (190°C/5 kg),0.959,Pipe extrusion,HDPE Pipe Grade Black Compound,others,On request
+grade,HDPE HOSTALEN GC 7260,HDPE,Basell,,,Injection moulding,HDPE Injection Application,others,On request
+grade,HDPE KT 10000 UE,HDPE,Dow,8,,Injection moulding,HDPE Injection with UV,others,On request
+grade,HDPE LOTRENE Q 50100,HDPE,QatarEnergy,0.06,0.948,Blow moulding,HDPE Medium Blow,others,On request
+grade,HDPE LOTRENE Q 5502BN,HDPE,QatarEnergy,0.35,0.955,Blow moulding,HDPE Small Blow,others,On request
+grade,HDPE M60075,HDPE,Reliance,8,0.96,Injection moulding,Injection Moulding,others,On request
+grade,HDPE P4808N,HDPE,SABIC,0.23 (190°C/5 kg),,Pipe extrusion,HDPE Pipe Grade Application,others,On request
+grade,HDPE P4808NA,HDPE,SABIC,,,Pipe extrusion,HDPE Pipe Grade Application,others,On request
+grade,HDPE P6006,HDPE,SABIC,,,Pipe extrusion,"P6006 Pressure pipes for drinking water, irrigation, gas distribution and wastewater pipes.",others,On request
+grade,HDPE P6006AD,HDPE,SABIC,,,Pipe extrusion,HDPE Pipe Grade Black Compound,others,In stock
+grade,HDPE P6006N,HDPE,SABIC,,,Pipe extrusion,Pipe Extrusion,others,On request
+grade,HDPE P6006NA,HDPE,SABIC,0.23 (190°C/5 kg),,Pipe extrusion,HDPE Pipe Grade Application,others,On request
+grade,HDPE SF5007,HDPE,Chandra Asri,0.05,0.95,Film extrusion,Blown Film,packaging,On request
+grade,HDPE SM 5508,HDPE,Chandra Asri,0.9,0.954,Film extrusion,HDPE FILM application,packaging,On request
+grade,HDPE TR144,HDPE,QatarEnergy,0.18,0.946,Blow moulding,HDPE Medium Blow,others,On request
+grade,HDPE TR571,HDPE,QatarEnergy,0.02,0.953,Blow moulding,HDPE Small Blow,others,On request
+grade,HDPE UB 5502H,HDPE,Chandra Asri,0.23,0.954,Blow moulding,BLOW MOULDING APPLICAITON,others,On request
+grade,HDPE UF 5205H,HDPE,Chandra Asri,0.07,0.953,Blow moulding,BLOW MOULDING APPLICAITON,others,On request
+grade,HDPE WC0548,HDPE,SABIC,1.8 (190°C/5 kg),,Injection moulding,HDPE Injection Application,others,On request
+grade,HDPE XZ 89609,HDPE,Dow,,,Pipe extrusion,"Bottles, jerrycans and drums, pressure and drainage
+pipe, film and bags, crates.",others,On request
+grade,OPALENE HD B5004,HDPE,OPaL,,,Blow moulding,HDPE Small Blow,others,On request
+grade,OPALENE HD B5004 NP,HDPE,OPaL,,,Blow moulding,HDPE Small Blow,others,On request
+grade,OPALENE HD B6003,HDPE,OPaL,0.35,0.962,Blow moulding,HDPE Small Blow,others,On request
+grade,OPALENE HD B6003NP,HDPE,OPaL,,,Blow moulding,HDPE Small Blow,others,On request
+grade,OPALENE HD F5010,HDPE,OPaL,,,Film extrusion,HDPE FILM application,packaging,On request
+grade,OPALENE HD F5010 NP,HDPE,OPaL,,,Film extrusion,HDPE FILM application,packaging,On request
+grade,OPALENE HD M5220,HDPE,OPaL,21,0.952,Injection moulding,HDPE Injection Molding,others,On request
+grade,OPALENE HD M5220NP,HDPE,OPaL,,,Injection moulding,HDPE Injection Molding,others,On request
+grade,OPALENE HD M6008,HDPE,OPaL,8,0.96,Injection moulding,HDPE Injection Molding,others,On request
+grade,OPALENE HD M6008-NP,HDPE,OPaL,,,Injection moulding,HDPE Injection Molding,others,On request
+grade,OPALENE HD P5002,HDPE,OPaL,0.9 (190°C/5 kg),0.95,Pipe extrusion,HDPE Pipe Grade Application,others,On request
+grade,OPALENE HD P5002 NP,HDPE,OPaL,,,Injection moulding,HDPE Injection Molding,others,On request
+grade,OPALENE HD R5410,HDPE,OPaL,0.9,0.954,Film extrusion,HDPE FILM application,packaging,On request
+grade,OPALENE HD R5410-NP,HDPE,OPaL,,,Film extrusion,HDPE FILM application,packaging,On request
+grade,OPALENE HD R5504,HDPE,OPaL,,,Film extrusion,HDPE FILM application,packaging,On request
+grade,OPALENE HD R5504 NP,HDPE,OPaL,,,Blow moulding,HDPE Small Blow,others,On request
+grade,OPALENE HD Y5008,HDPE,OPaL,,,Film extrusion,HDPE FILM application,packaging,On request
+grade,OPALENE HD Y5008 NP,HDPE,OPaL,,,Film extrusion,HDPE FILM application,packaging,On request
+grade,OPALENE HD Y5710,HDPE,OPaL,0.9,0.957,Film extrusion,HDPE FILM application,packaging,On request
+grade,OPALENE HD Y5710 NP,HDPE,OPaL,,,Film extrusion,HDPE FILM application,packaging,On request
+grade,OPALENE HD Y5808,HDPE,OPaL,,,Film extrusion,HDPE FILM application,packaging,On request
+grade,OPALENE HM B48H02U,HDPE,OPaL,,,Blow moulding,HDPE Small Blow,others,On request
+grade,OPALENE HM B55H02,HDPE,OPaL,0.2 (190°C/5 kg),0.955,Blow moulding,HDPE Small Blow,others,On request
+grade,OPALENE HM B55H02 NP,HDPE,OPaL,,,Film extrusion,HDPE HM Film Application,packaging,On request
+grade,OPALENE HM B55H03,HDPE,OPaL,0.35 (190°C/5 kg),0.955,Blow moulding,HDPE Small Blow,others,On request
+grade,OPALENE HM B55H03 NP,HDPE,OPaL,,,Film extrusion,HDPE HM Film Application,packaging,On request
+grade,OPALENE HM F52H04,HDPE,OPaL,0.25 (190°C/5 kg),0.952,Film extrusion,HDPE HM Film Application,packaging,On request
+grade,OPALENE HM F52H04 NP,HDPE,OPaL,,,Film extrusion,HDPE HM Film Application,packaging,On request
+grade,OPALENE HM P50H03,HDPE,OPaL,0.27 (190°C/5 kg),0.95,Blow moulding,HDPE Small Blow,others,On request
+grade,OPALENE HM P50H03 NP,HDPE,OPaL,,,Blow moulding,HDPE Small Blow,others,On request
+grade,OPALENE HM P51H10,HDPE,OPaL,0.45 (190°C/5 kg),0.951,Pipe extrusion,PE80 water and gas pipe application,others,On request
+family,LDPE film grades,LDPE,,,,Film extrusion,LDPE general purpose film and extrusion application,packaging,On request
+grade,DOW LDPE 780E,LDPE,Dow,,,Injection moulding,LDPE HIG MFI for Compounding and Injection application,others,On request
+grade,LDPE 1070,LDPE,Reliance,,,Extrusion coating,LDPE extrusion lamination and coating application,packaging,On request
+grade,LDPE 1070LA17,LDPE,Reliance,,,Extrusion coating,LDPE Lamination Grade,packaging,On request
+grade,LDPE 150E,LDPE,Dow,0.25,0.921,Film extrusion,Heavy Duty Blown Film Applications,packaging,In stock
+grade,LDPE 16MA400,LDPE,Reliance,,,Injection moulding,LDPE HIG MFI for Compounding and Injection application,others,In stock
+family,LDPE extrusion coating grades,LDPE,,,,Extrusion coating,LDPE lamination grade,packaging,In stock
+grade,LDPE 2102,LDPE,Basell,,,Film extrusion,Heavy Duty Blown Film Applications,packaging,On request
+grade,LDPE 22FA002,LDPE,Reliance,0.2,0.92,Film extrusion,Heavy Duty Film,packaging,On request
+grade,LDPE 2420D,LDPE,Basell,0.25,0.923,Film extrusion,LDPE Film Grade,packaging,On request
+grade,LDPE 2420H,LDPE,Basell,1.9,0.924,Film extrusion,LDPE Film Grade,packaging,On request
+grade,LDPE 2421H,LDPE,Basell,1.9,0.924,Film extrusion,LDPE Film Grade,packaging,On request
+grade,LDPE 24FS040,LDPE,Reliance,4,0.92,Film extrusion,blown film application,packaging,On request
+grade,LDPE 310E,LDPE,Dow,2,0.923,Film extrusion,Heavy Duty Blown Film Applications,packaging,On request
+grade,LDPE 312E,LDPE,Dow,2,0.923,Film extrusion,Heavy Duty Blown Film Applications,packaging,On request
+grade,LDPE 352E,LDPE,Dow,2,0.925,Film extrusion,blown film application,packaging,On request
+grade,LDPE 450E,LDPE,Dow,2,0.923,Cast film,Cast Line Film application,packaging,On request
+grade,LDPE 582E,LDPE,Dow,3.5,0.923,Film extrusion,blown film application,packaging,In stock
+grade,LDPE 7019 EC,LDPE,Dow,7,,Extrusion coating,LDPE Lamination Grade,packaging,In stock
+grade,LDPE 722,LDPE,Dow,8,,Extrusion coating,LDPE Lamination Grade,packaging,On request
+grade,LDPE 91003,LDPE,Dow,,,Film extrusion,LDPE film grade for healthcare and food contact packaging,packaging,On request
+grade,LDPE AGILITY EC 7000,LDPE,Dow,3.9,0.919,Extrusion coating,LDPE Lamination for Films.,packaging,In stock
+grade,LDPE AGILITY TM 1500,LDPE,Dow,0.15,0.92,Film extrusion,Heavy Duty Film Applications,packaging,On request
+grade,LDPE FD0270,LDPE,QatarEnergy,2.4,0.923,Film extrusion,LDPE Film Grade,packaging,On request
+grade,LDPE HP0321NN,LDPE,SABIC,,,Film extrusion,LDPE Film Grade,packaging,On request
+grade,LDPE HP0724NN,LDPE,SABIC,,,Film extrusion,LDPE Film Grade,packaging,On request
+grade,LDPE HP2023NN,LDPE,SABIC,2,,Film extrusion,blown film application,packaging,On request
+grade,LDPE HP2025NN,LDPE,SABIC,,,Film extrusion,blown film application,packaging,On request
+grade,LDPE HP4023WN,LDPE,SABIC,4,,Film extrusion,blown film application,packaging,On request
+grade,LDPE HP4025ZN,LDPE,SABIC,3.5,0.923,Film extrusion,blown film application,packaging,On request
+grade,LDPE J 1005,LDPE,Reliance,,,Film extrusion,Heavy Duty Blown Film Applications,packaging,On request
+grade,LDPE J24FS040,LDPE,Reliance,,,Film extrusion,blown film application,packaging,On request
+grade,LDPE LA0710,LDPE,QatarEnergy,8,0.918,Extrusion coating,LDPE Lamination Grade,packaging,On request
+grade,LDPE LDF260GG,LDPE,Lotte Chemical,5,0.922,Film extrusion,Film Extrusion,packaging,In stock
+grade,LDPE LF2103X,LDPE,Basell,0.33,,Film extrusion,MULTILAYER FILM APPLICATION,packaging,On request
+grade,LDPE LOTRENE FB3003,LDPE,QatarEnergy,0.3,0.92,Film extrusion,LDPE HD Film Grade,packaging,On request
+grade,LDPE LOTRENE FB5026,LDPE,QatarEnergy,0.6,0.92,Film extrusion,LDPE Milk Pouch Film Grade,packaging,In stock
+grade,LDPE LOTRENE FD0274,LDPE,QatarEnergy,2.4,0.923,Film extrusion,LDPE Film Grade,packaging,On request
+grade,LDPE LOTRENE FD0474,LDPE,QatarEnergy,4,0.923,Film extrusion,LDPE Film Grade,packaging,On request
+grade,LDPE LOTRENE FE3000,LDPE,QatarEnergy,0.3,0.923,Film extrusion,LDPE Film Grade,packaging,On request
+grade,LDPE LOTRENE FE8000,LDPE,QatarEnergy,0.8,0.923,Extrusion coating,,packaging,In stock
+grade,LDPE LOTRENE FE8004,LDPE,QatarEnergy,0.8,0.923,Film extrusion,LDPE Film Grade,packaging,In stock
+grade,LDPE LOTRENE MG70,LDPE,QatarEnergy,70,0.918,Injection moulding,LDPE HIG MFI for Compounding and Injection application,others,On request
+grade,LDPE Lotte LDF265YZ,LDPE,Lotte Chemical,0.33,0.922,Film extrusion,Film Extrusion,packaging,On request
+grade,LDPE LUPOLEN 2427F,LDPE,Basell,0.75,0.924,Film extrusion,LDPE Film Grade,packaging,On request
+grade,LDPE LUPOLEN 2427K,LDPE,Basell,4,0.924,Film extrusion,LDPE Film Grade,packaging,On request
+grade,LDPE TITANLENE LDC801YY,LDPE,Lotte Chemical,7,0.92,Extrusion coating,LDPE lamination grade,packaging,In stock
+grade,LDPE XZ 89160.01,LDPE,Dow,,,Extrusion coating,LDPE Lamination Grade,packaging,On request
+grade,PETROTHENE  NA  204000,LDPE,Basell,7,0.918,Extrusion coating,ldpe lamination grade,packaging,On request
+grade,PETROTHENE GA 1810T,LDPE,Basell,1,,Film extrusion,Hexane Base Polymer for Film & Compounding Application,packaging,On request
+grade,SABIC FORTIFY C5070D,Specialty resins,SABIC,5,,Cable extrusion,wire and cable compounding,wire-cable,On request
+grade,TASNEE LD 4025AS,LDPE,Tasnee,4,0.925,Film extrusion,Blown Film,packaging,In stock
+grade,BASELL LLDPE 1832 PRIME C6,LLDPE,Basell,,,Film extrusion,Hexene based LLDPE for blown film application,packaging,On request
+grade,CEFOR 1210P,LLDPE,Dow,1,0.919,Film extrusion,Blown Film Application,packaging,On request
+grade,COHERE TM S100,LLDPE,SABIC,1,,Film extrusion,Blown Film Application,packaging,On request
+grade,D2001S,LLDPE,OPaL,,,Film extrusion,Blown film application with slip properties for packaging,packaging,On request
+grade,DOWLEX 2027G,LLDPE,Dow,4,0.941,Film extrusion,Octene Base Polymer for Film and Compounding Application,packaging,On request
+grade,DOWLEX 2035G,LLDPE,Dow,,,Film extrusion,Octene Base Polymer for Film and Compounding Application,packaging,On request
+grade,DOWLEX 2036P,LLDPE,Dow,2.5,0.935,Film extrusion,Octene Base Polymer for Film and Compounding Application,packaging,On request
+grade,DOWLEX 2038.68G,LLDPE,Dow,1,0.935,Film extrusion,Octene Base Polymer for Film and Compounding Application,packaging,On request
+grade,DOWLEX 2045.11G,LLDPE,Dow,1,0.922,Film extrusion,Octene Base Polymer for Film and Compounding Application,packaging,On request
+grade,DOWLEX 2045G,LLDPE,Dow,1,0.92,Film extrusion,Octene Base Polymer for Film and Compounding Application,packaging,In stock
+grade,DOWLEX 2047G,LLDPE,Dow,,,Film extrusion,Octene Base Polymer for Film and Compounding Application,packaging,In stock
+grade,DOWLEX 2606G,LLDPE,Dow,4,0.92,Film extrusion,Hexane Base Polymer for Film & Compounding Application,packaging,In stock
+grade,DOWLEX 2607G,LLDPE,Dow,2.3,0.918,Film extrusion,Hexane Base Polymer for Film & Compounding Application,packaging,In stock
+grade,DOWLEX 2629UE,LLDPE,Dow,,,Film extrusion,Hexane Base Polymer for Film & Compounding Application,packaging,On request
+grade,DOWLEX 2631UE,LLDPE,Dow,7,0.935,Film extrusion,Hexane Base Polymer for Film & Compounding Application,packaging,On request
+grade,DOWLEX 2645.11G,LLDPE,Dow,,,Film extrusion,Octene Base Polymer for Film and Compounding Application,packaging,In stock
+grade,DOWLEX 2645.11GY,LLDPE,Dow,,,,,others,On request
+grade,DOWLEX 2645G,LLDPE,Dow,0.9,0.919,Film extrusion,Hexane Base Polymer for Film & Compounding Application,packaging,In stock
+grade,DOWLEX 2685G,LLDPE,Dow,0.75,0.92,Film extrusion,Hexane Base Polymer for Film & Compounding Application,packaging,On request
+grade,DOWLEX NG2429.01G,LLDPE,Dow,4,0.935,Film extrusion,Hexane Base Polymer for Film & Compounding Application,packaging,On request
+grade,ENABLE 2203MC,LLDPE,Dow,,,Film extrusion,MDPE film application,packaging,On request
+grade,ENGAGE 8200,LLDPE,Dow,,,Film extrusion,"Polyolefin elastomer for flexible packaging, impact modification and compounding",packaging,On request
+grade,ENGAGE 8200G,LLDPE,Dow,,,Film extrusion,"Polyolefin elastomer for flexible packaging, impact modification and compounding",packaging,On request
+family,LLDPE film grades,LLDPE,,,,Film extrusion,LLDPE Film Application,packaging,On request
+grade,F2001A,LLDPE,OPaL,0.9,0.918,Film extrusion,Blown film application for non-slip packaging,packaging,On request
+grade,F2001NSF,LLDPE,OPaL,,,Film extrusion,Blown film application with slip properties for packaging,packaging,On request
+grade,F2001SNP,LLDPE,OPaL,0.9,0.919,Film extrusion,Blown film application with slip properties for packaging,packaging,On request
+grade,F2002ANP,LLDPE,OPaL,2,0.92,Film extrusion,Blown film application for non-slip packaging,packaging,On request
+grade,F2002S,LLDPE,OPaL,2,0.92,Film extrusion,Blown film application with slip properties for packaging,packaging,On request
+grade,LL F2001A NP,LLDPE,OPaL,,,Film extrusion,Blown film application with slip properties for packaging,packaging,On request
+grade,LLDPE  118WM,LLDPE,SABIC,0.9,,Film extrusion,LLDPE Film Application,packaging,On request
+grade,LLDPE 118NJ,LLDPE,SABIC,,,Film extrusion,LLDPE Film Application,packaging,On request
+grade,LLDPE 118NM,LLDPE,SABIC,0.9,,Film extrusion,LLDPE Film Application,packaging,On request
+grade,LLDPE 118WJ,LLDPE,SABIC,1,,Film extrusion,LLDPE Film Application,packaging,On request
+grade,LLDPE 1211P,LLDPE,Dow,1,0.918,Film extrusion,Blown Film Application,packaging,On request
+grade,LLDPE 122WJ,LLDPE,SABIC,1.1,0.921,Film extrusion,LLDPE Film Application,packaging,On request
+grade,LLDPE 2001S NP,LLDPE,OPaL,,,Film extrusion,Blown Film Application,packaging,On request
+grade,LLDPE 218NJ,LLDPE,SABIC,2,,Film extrusion,LLDPE Film Application,packaging,On request
+grade,LLDPE 218WJA,LLDPE,SABIC,2,,Extrusion coating,Lamination Film,packaging,On request
+grade,LLDPE 324CNJ,LLDPE,SABIC,3.6,,Cable extrusion,LLDPE Film Application,wire-cable,On request
+grade,LLDPE 7059,LLDPE,Dow,,,,,others,On request
+grade,LLDPE CEFOR 1221P,LLDPE,Dow,2,0.918,Film extrusion,Blown Film Application,packaging,On request
+grade,LLDPE F19010,LLDPE,Reliance,,,Film extrusion,Blown Film Application,packaging,On request
+grade,LLDPE F2002A,LLDPE,OPaL,,,Film extrusion,Blown film application for non-slip packaging,packaging,On request
+grade,LLDPE F2003A,LLDPE,OPaL,,,Film extrusion,Blown film application for non-slip packaging,packaging,On request
+grade,LLDPE JF18010,LLDPE,Reliance,1,0.92,Film extrusion,LLDPE Film Application,packaging,In stock
+grade,LLDPE JF18020,LLDPE,Reliance,2.3,0.92,Film extrusion,Blown Film Application,packaging,In stock
+grade,LLDPE JF19010,LLDPE,Reliance,1.1,0.92,Film extrusion,Blown Film Application,packaging,In stock
+grade,LLDPE LOTRENE Q1018H,LLDPE,QatarEnergy,1,0.918,Film extrusion,LLDPE Film Grade,packaging,On request
+grade,LLDPE LOTRENE Q1018N,LLDPE,QatarEnergy,1,0.918,Film extrusion,LLDPE Film Grade,packaging,On request
+grade,LLDPE LOTRENE Q2018N,LLDPE,QatarEnergy,2,0.918,Film extrusion,LLDPE Film Grade,packaging,On request
+grade,LLDPE M 500026,LLDPE,SABIC,50,,Injection moulding,LLDPE Injection Molding for compounding,others,In stock
+grade,LLDPE M26500,LLDPE,Reliance,,,Injection moulding,LLDPE Injection Molding for compounding,others,In stock
+grade,LLDPE OPALENE LL E2507,LLDPE,OPaL,7,0.927,Injection moulding,LLDPE injection moulding application,others,On request
+grade,LLDPE OPALENE LL E2507NP,LLDPE,OPaL,,,Injection moulding,LLDPE injection moulding application,others,On request
+grade,LLDPE OPALENE LL F2001S,LLDPE,OPaL,,,Film extrusion,Blown film application with slip properties for packaging,packaging,On request
+family,LLDPE rotomoulding grades,LLDPE,,,,Rotomoulding,LLDPE Roto Grade with UV,others,On request
+grade,LLDPE R50035E,LLDPE,SABIC,5,0.935,Injection moulding,Injection moulding applications,others,On request
+grade,LLDPE UF1810T,LLDPE,Chandra Asri,1,0.921,Film extrusion,LLDPE Film Application,packaging,On request
+grade,LLDPE UI2650,LLDPE,Chandra Asri,50,0.927,Rotomoulding,LLDPE Roto Grade,others,On request
+grade,LLDPE UR3840V,LLDPE,Chandra Asri,4,0.937,Rotomoulding,,others,On request
+grade,OPALENE T3804,LLDPE,OPaL,4,0.938,Rotomoulding,LLDPE Roto Grade with UV,others,On request
+grade,PETROTHENE GA1810,LLDPE,Basell,1,,Film extrusion,Hexane Base Polymer for Film & Compounding Application,packaging,On request
+grade,SABIC LLDPE 218NJA,LLDPE,SABIC,2,,,LLDPE MI 2 no slip and no antiblock additives,others,On request
+family,Colour & additive masterbatches,Masterbatch,Supreme Petrochem,,,,Functional masterbatch additive for polyolefin processing,others,On request
+family,Antiblock masterbatches,Masterbatch,Supreme Petrochem,,,Film extrusion,Antiblock masterbatch additive to prevent film layers from sticking,packaging,On request
+family,Processing aid masterbatches,Masterbatch,Supreme Petrochem,,,,Polymer processing aid masterbatch to improve extrusion output and surface finish,others,On request
+family,Slip masterbatches,Masterbatch,Supreme Petrochem,,,Film extrusion,Slip additive masterbatch to reduce coefficient of friction in films,packaging,On request
+family,UV masterbatches,Masterbatch,Supreme Petrochem,,,Film extrusion,UV stabiliser masterbatch for outdoor and agricultural film applications,packaging,On request
+family,Antioxidant masterbatches,Masterbatch,Supreme Petrochem,,,,Antioxidant masterbatch for thermal stabilisation during processing,others,On request
+family,Black masterbatches,Masterbatch,Supreme Petrochem,,,,Black masterbatch for colouring and UV protection in polyolefin applications,others,On request
+family,PIB cling masterbatches,Masterbatch,Supreme Petrochem,,,Film extrusion,PIB cling masterbatch for stretch and cling film applications,packaging,On request
+family,White masterbatches,Masterbatch,Supreme Petrochem,,,Film extrusion,White masterbatch for opacity and colour in polyolefin films and moulded parts,packaging,On request
+grade,MDPE LOTRENE Q3802,MDPE,QatarEnergy,0.2,0.938,Pipe extrusion,MDPE PE 80 Pipe Grade,others,On request
+grade,ELITE 5220G,mLLDPE,Dow,3.5,0.915,Film extrusion,Enhanced Met Polymer for Film & Compounding Application,packaging,On request
+grade,ELITE 5400G,mLLDPE,Dow,1,0.916,Film extrusion,Met Polymer for Film application,packaging,On request
+grade,ELITE 5400GS,mLLDPE,Dow,,,Film extrusion,Met Polymer for Film application,packaging,On request
+grade,ELITE 5401G,mLLDPE,Dow,1,0.917,Film extrusion,Met Polymer for Film application,packaging,In stock
+grade,ELITE 5401GT,mLLDPE,Dow,,,Film extrusion,Met Polymer for Film application,packaging,In stock
+grade,ELITE 5408G,mLLDPE,Dow,1,0.918,Film extrusion,Enhanced Met Polymer for Film & Compounding Application,packaging,In stock
+grade,ELITE 5538G,mLLDPE,Dow,1.3,0.941,Film extrusion,Enhanced Met Polymer for Film & Compounding Application,packaging,In stock
+grade,ELITE 5815,mLLDPE,Dow,15,0.91,Film extrusion,Enhanced Met Polymer for Film & Compounding Application,packaging,In stock
+grade,ELITE AT 6112S,mLLDPE,Dow,3.8,0.91,Film extrusion,Enhanced Met Polymer for Film & Compounding Application,packaging,On request
+grade,ELITE AT6202,mLLDPE,Dow,0.85,0.908,Film extrusion,Enhanced Met Polymer for Film & Compounding Application,packaging,On request
+grade,ELITE AT6410,mLLDPE,Dow,0.85,0.912,Film extrusion,Enhanced Met Polymer for Film & Compounding Application,packaging,On request
+grade,ELITE AT6501,mLLDPE,Dow,0.85,0.914,Film extrusion,Enhanced Met Polymer for Film & Compounding Application,packaging,On request
+grade,INNATE ST100,mLLDPE,Dow,0.85,0.928,Film extrusion,Enhanced Met Polymer for Film & Compounding Application,packaging,On request
+grade,LLDPE INNATE ST50,mLLDPE,Dow,0.85,0.918,Film extrusion,Enhanced Met Polymer for Film & Compounding Application,packaging,On request
+grade,LLDPE INNATE TH61,mLLDPE,Dow,0.85,0.914,Film extrusion,Enhanced Met Polymer for Film & Compounding Application,packaging,In stock
+grade,LLDPE INNATE TM TH60,mLLDPE,Dow,0.85,0.912,Film extrusion,Enhanced Met Polymer for Film & Compounding Application,packaging,In stock
+grade,TIFLEX 4050G,mLLDPE,Dow,,,Film extrusion,MULTILAYER FILM APPLICATION,packaging,In stock
+grade,TIFLEX 4052G,mLLDPE,Dow,,,Film extrusion,MULTILAYER FILM APPLICATION,packaging,In stock
+grade,TIFLEX 4470G,mLLDPE,Dow,,,Cast film,Cast stretch wrap film,packaging,In stock
+grade,ULTRA LDPE ATTANE  NG 4701G,mLLDPE,Dow,0.8,0.912,Film extrusion,MULTILAYER FILM APPLICATION,packaging,On request
+grade,XUS 59999.110,mLLDPE,Dow,,,Film extrusion,MULTILAYER FILM APPLICATION,packaging,On request
+grade,XUS 59999.44,mLLDPE,Dow,0.68,0.906,Film extrusion,MULTILAYER FILM APPLICATION,packaging,On request
+grade,XUS 59999.68,mLLDPE,Dow,,,Film extrusion,MULTILAYER FILM APPLICATION,packaging,In stock
+grade,XUS 61528.104,mLLDPE,Dow,,,Film extrusion,MULTILAYER FILM APPLICATION,packaging,On request
+grade,XUS 61530.23,mLLDPE,Dow,0.85,0.933,Film extrusion,MULTILAYER FILM APPLICATION,packaging,On request
+grade,XUS 89513.00,mLLDPE,Dow,,,Film extrusion,MULTILAYER FILM APPLICATION,packaging,On request
+grade,XUS 89770.00,mLLDPE,Dow,3.5,0.914,Film extrusion,MULTILAYER FILM APPLICATION,packaging,In stock
+grade,XZ 89513.00,mLLDPE,Dow,,,Film extrusion,MULTILAYER FILM APPLICATION,packaging,In stock
+grade,NYLON CHIP BR POLYAMIDE6 NP40MN,Nylon 6,Formosa,,,Injection moulding,"Nylon 6 for injection moulding, film and engineering component applications",raffia-pvc-ep,On request
+grade,NYLON CHIP BR POLYMIDE6 NP33NE,Nylon 6,Formosa,,,Injection moulding,"Nylon 6 for injection moulding, film and engineering component applications",raffia-pvc-ep,On request
+grade,PC 2200R GC9AT 149,PC,SABIC,6.5 (337°C/6.6 kg),,Injection moulding,PC Injection Molding,raffia-pvc-ep,On request
+grade,PC RESIN  SC 1220UR,PC,Lotte Chemical,22 (300°C/1.2 kg),,Injection moulding,PC Injection Molding,raffia-pvc-ep,On request
+grade,POLYCARBONATE PC1003R GC9AT,PC,SABIC,10 (300°C/1.2 kg),1.20,Injection moulding,PC Injection Molding,raffia-pvc-ep,In stock
+family,PC injection moulding grades,PC,,,,Injection moulding,PC Injection Molding,raffia-pvc-ep,On request
+grade,POLYCARBONATE PC1220,PC,Lotte Chemical,,,Injection moulding,PC Injection Molding,raffia-pvc-ep,On request
+grade,POLYCARBONATE PC1803R GC9AT,PC,SABIC,18 (300°C/1.2 kg),,Injection moulding,PC Injection Molding,raffia-pvc-ep,On request
+grade,XUS 60901.74,PCR,Dow,,,Film extrusion,For industrial and consumer film applications,packaging,In stock
+grade,XUS 60941.01,PCR,Dow,,,Film extrusion,Post consumer recycled resin for sustainable packaging applications,packaging,On request
+grade,XUS 60943.01,PCR,Dow,,,Film extrusion,Post consumer recycled resin for sustainable packaging applications,packaging,On request
+grade,XUS 60946.01,PCR,Dow,0.5 (190°C/2.16 kg),0.92,Film extrusion,Film,packaging,In stock
+grade,XUS 60947.01,PCR,Dow,,,Film extrusion,Film applications,packaging,In stock
+family,PPCP injection moulding grades,PPCP,,,,Injection moulding,PP copolymer for injection moulding and general purpose applications,others,On request
+family,PP injection moulding grades,PP,,,,Injection moulding,PP homopolymer injection moulding application,others,On request
+grade,PP 57MNK10,PPCP,SABIC,12,,,,others,In stock
+grade,SABIC PP CP 37MK10,PPCP,SABIC,9,,Injection moulding,Industrial injection molding application,others,On request
+grade,MOPLEN  HP 500N,PP,Basell,12,0.90,Injection moulding,PP Injection,others,On request
+grade,MOPLEN EP332K,PP,Basell,5,0.90,Injection moulding,PPCP Injection,others,On request
+grade,MOPLEN EP546U,PP,Basell,70,0.90,Injection moulding,INJECTION MOULDING,others,In stock
+grade,MOPLEN EP548S,PP,Basell,44,0.90,Injection moulding,PPCP HIGH Flow Injection,others,In stock
+grade,MOPLEN HP 456J,PP,Basell,,,Injection moulding,PP Injection,others,On request
+grade,MOPLEN HP462S,PP,Basell,36,,Injection moulding,PP Injection,others,On request
+grade,MOPLEN HP550J,PP,Basell,3,0.90,Injection moulding,PP Injection,others,On request
+grade,MOPLEN RP242G,PP,Basell,1.5,0.90,Injection moulding,PP Random Injection Molding,others,On request
+grade,MOPLEN RP349N,PP,Basell,11,0.90,Injection moulding,PP Random Injection Molding,others,On request
+grade,OPALENE PP FH10S,PP,OPaL,,,Thermoforming,PP thermoforming quality film application,packaging,On request
+grade,OPALENE PP FH10S NP,PP,OPaL,,,Thermoforming,PP thermoforming and packaging sheet application,packaging,On request
+grade,OPALENE PP MH13,PP,OPaL,,,Injection moulding,PP Injection,others,On request
+grade,OPALENE PP MH13 NP,PP,OPaL,,,Injection moulding,PP injection moulding application,others,On request
+grade,OPALENE PP MH13A,PP,OPaL,,,Injection moulding,PP injection moulding application,others,On request
+grade,OPALENE PP MH13A NP,PP,OPaL,,,Injection moulding,PP injection moulding application,others,On request
+grade,OPALENE PP MI03,PP,OPaL,,,Injection moulding,PP Injection,others,On request
+grade,OPALENE PP MI03 NP,PP,OPaL,,,Injection moulding,PP injection moulding application,others,On request
+grade,OPALENE PP MI08N,PP,OPaL,,,Injection moulding,PP Injection,others,On request
+grade,OPALENE PP MI12NX,PP,OPaL,,,Injection moulding,PP injection moulding application,others,On request
+grade,OPALENE PP MR12C,PP,OPaL,,,Injection moulding,INJECTION MOULDING,others,On request
+grade,OPALENE PP RH03,PP,OPaL,,,Injection moulding,PP Injection,others,On request
+grade,OPALENE PP RH03 NP,PP,OPaL,,,Injection moulding,PP Injection,others,On request
+grade,OPALENE PP RH25X,PP,OPaL,,,Injection moulding,PP Injection,others,On request
+grade,OPALENE PP RH38,PP,OPaL,,,Injection moulding,PP Injection,others,On request
+grade,OPALENE PP RH38NP,PP,OPaL,,,Injection moulding,PP Injection,others,On request
+family,PET injection moulding grades,PET,,,,Injection moulding,INJECTION MOULDING,raffia-pvc-ep,On request
+grade,POLYPROPYLENE FILM GRADE 2080,PP,Formosa,,,Film extrusion,PP homopolymer film application,packaging,On request
+grade,PP  QR6701K,PP,SABIC,10,,Injection moulding,INJECTION MOULDING,others,In stock
+grade,PP 1100N,PP,Advanced Petrochemical,12,0.91,Injection moulding,INJECTION MOULDING,others,On request
+grade,PP 1304E5,PP,SABIC,,,Injection moulding,PP Injection,others,On request
+grade,PP 37MK10R,PP,SABIC,9,,Injection moulding,PP Injection,others,On request
+grade,PP 5002P,PP,SABIC,3.4,,Tape extrusion,RAFFIA WOVEN SACK APPLICAITON,raffia-pvc-ep,On request
+grade,PP 500P,PP,SABIC,3,,Tape extrusion,RAFFIA WOVEN SACK APPLICAITON,raffia-pvc-ep,On request
+grade,PP 524P,PP,SABIC,2,,BOPP film,BOPP FILM APPLICATION,packaging,On request
+grade,PP 5705P,PP,SABIC,15,,Injection moulding,INJECTION MOULDING,others,On request
+grade,PP 5706P,PP,SABIC,,,Injection moulding,INJECTION MOULDING,others,On request
+family,PP BOPP film grades,PP,,,,BOPP film,BOPP FILM APPLICATION,packaging,On request
+family,PP raffia grades,PP,,,,Tape extrusion,RAFFIA WOVEN SACK APPLICATION,raffia-pvc-ep,On request
+grade,PP H030SG,PP,Reliance,3,,Injection moulding,PP Injection,others,On request
+grade,PP H034SG,PP,Reliance,,,Injection moulding,PP Injection,others,On request
+grade,PP H1030,PP,Tasnee,,,Tape extrusion,"Weaving tapes for carpet backing, cement bags, woven bags, geo-textile, bulk handling & packaging as jumbo bags & ropes.",packaging|raffia-pvc-ep,In stock
+grade,PP H110MA,PP,Reliance,,,Injection moulding,PP Injection,others,On request
+grade,PP H312,PP,Advanced Petrochemical,3.4,0.90,Tape extrusion,Raffia Tape,raffia-pvc-ep,On request
+grade,PP H350FG,PP,Reliance,,,Injection moulding,PP Injection,others,On request
+grade,PP HE2.0TF,PP,Chandra Asri,2.4,0.90,Thermoforming,,packaging,On request
+grade,PP HF10TQ,PP,Chandra Asri,10,0.90,Film extrusion,,packaging,On request
+grade,PP HF2.0BM,PP,Chandra Asri,2.9,0.90,BOPP film,,packaging,On request
+grade,PP HI10HO,PP,Chandra Asri,10,0.90,Injection moulding,,others,On request
+grade,PP HS35NW,PP,Chandra Asri,35,0.90,Nonwoven / fibre,,others,On request
+grade,PP HY3.8FY,PP,Chandra Asri,3.8,0.90,Fibre / yarn,,others,On request
+grade,PP J595K,PP,Lotte Chemical,70,0.90,Injection moulding,"Thin-wall food container, home appliances",packaging,In stock
+grade,PP MOPLEN HP3817,PP,Basell,,,Injection moulding,PP Injection,others,On request
+grade,PP MOPLEN HP527NA,PP,Basell,,,Thermoforming,PP thermoforming quality film application,packaging,On request
+grade,PP QR6731K,PP,SABIC,,,Injection moulding,INJECTION MOULDING,others,On request
+grade,PP TRILENE HY3.8Y,PP,Chandra Asri,,,Injection moulding,INJECTION MOULDING,others,On request
+grade,PP Y-130,PP,Lotte Chemical,4,0.90,Fibre / yarn,Flat Yarn,others,On request
+grade,PP519A,PP,SABIC,35,,Nonwoven / fibre,NON WOVEN APPLICATION,others,On request
+family,"PVC suspension resins, K67",PVC,,,,Pipe extrusion,PVC Pipe,raffia-pvc-ep,In stock
+family,PVC paste resins,PVC,,,,Pipe extrusion,"PVC paste resin for coatings, artificial leather, dip moulding and plastisol applications",raffia-pvc-ep,On request
+family,"PVC suspension resins, K57",PVC,,,,Cable extrusion,"PVC K57 for rigid pipe fittings, profiles and wire and cable compounding",wire-cable|raffia-pvc-ep,In stock
+grade,PVC RESIN B57,PVC,Formosa,,,Cable extrusion,"PVC K57 for rigid pipe fittings, profiles and wire and cable compounding",wire-cable|raffia-pvc-ep,In stock
+family,PVC suspension resins,PVC,,,,Cable extrusion,Rigid and semi-rigids applications,raffia-pvc-ep|wire-cable,In stock
+family,"PVC suspension resins, K70",PVC,,,,Cable extrusion,PVC WIRE AND CABLE COMPOUNDING,wire-cable|raffia-pvc-ep,In stock
+family,"PVC suspension resins, K60",PVC,,,,Pipe extrusion,PVC Pipe,raffia-pvc-ep,On request
+family,SAN injection moulding grades,SAN,,,,Injection moulding,INJECTION MOULDING,raffia-pvc-ep,On request
+grade,AXELERON CC 3485 NT,Wire & cable compounds,Dow,0.85,0.945,Cable extrusion,LAN AND CAT CABLE INSULATION,wire-cable,On request
+grade,AXELERON CS 7540,Wire & cable compounds,Dow,,,Cable extrusion,LAN AND CAT CABLE INSULATION,wire-cable,On request
+grade,AXELERON CS K 3364 NT CPD,Wire & cable compounds,Dow,0.75,0.947,Cable extrusion,DATA AND JELLY FILLED CABLE INSULATION,wire-cable,On request
+grade,AXELERON CX 1258 NT CPD,Wire & cable compounds,Dow,6,0.922,Cable extrusion,TELECOM CABLE INSULATION FOR RF CABLES,wire-cable,On request
+grade,AXELERON CX 4960 NT,Wire & cable compounds,Dow,,,Cable extrusion,LAN AND CAT CABLE INSULATION,wire-cable,On request
+grade,AXELERON CX 6923 NT CPD,Wire & cable compounds,Dow,5.6 (140°C/5 kg),0.946,Cable extrusion,TELECOM CABLE INSULATION FOR COAXIAL CABLE,wire-cable,On request
+grade,AXELERON CX 6944 NT CPD,Wire & cable compounds,Dow,8,0.965,Cable extrusion,TELECOM CABLE INSULATION FOR RF CABLES,wire-cable,On request
+grade,AXELERON FO 6318 BK CPD,Wire & cable compounds,Dow,0.7,0.954,Cable extrusion,TELECOM CABLE JACKETING,wire-cable,On request
+grade,AXELERON FO 6548 BK CPD,Wire & cable compounds,Dow,0.7,0.945,Cable extrusion,TELECOM CABLE JACKETING,wire-cable,On request
+grade,AXELERON FO 8864 BK CPD,Wire & cable compounds,Dow,0.75,0.943,Cable extrusion,TELECOM CABLE JACKETING,wire-cable,On request
+grade,AXELERON GP 6059 BK NF,Wire & cable compounds,Dow,0.6,0.932,Cable extrusion,TELECOM CABLE JACKETING,wire-cable,On request
+grade,AXELERON GP 6548 BK NF,Wire & cable compounds,Dow,0.7,0.945,Cable extrusion,TELECOM CABLE JACKETING,wire-cable,On request
+grade,DFDA 1216 NT,Wire & cable compounds,Dow,2.4,0.925,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,DGDA 1330BK,Wire & cable compounds,Dow,,,Cable extrusion,TELECOM CABLE JACKETING,wire-cable,On request
+grade,DHDA 1340 BK,Wire & cable compounds,Dow,0.8,0.945,Cable extrusion,POWER AND TELECOM CABLE JACKETING,wire-cable,On request
+grade,GP 6318 BK NF,Wire & cable compounds,Dow,,,Cable extrusion,LAN AND CAT CABLE INSULATION,wire-cable,On request
+grade,HFDA 0587BK,Wire & cable compounds,Dow,,1.09,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,HFDA 0587BK S,Wire & cable compounds,Dow,,,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,HFDA 5630 BK,Wire & cable compounds,Dow,,1.07,Cable extrusion,CABLE TERMINATERS AND CONNECTORS,wire-cable,On request
+grade,HFDB 0586 BK,Wire & cable compounds,Dow,,,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,HFDB 4201 EC,Wire & cable compounds,Dow,,0.92,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,HFDB 4201 EC K,Wire & cable compounds,Dow,0.3 (130°C/2.16 kg),0.921,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,HFDB 4201 NT,Wire & cable compounds,Dow,,,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,HFDB 4201 SC,Wire & cable compounds,Dow,,0.92,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,HFDB 4201 SC K,Wire & cable compounds,Dow,0.3 (130°C/2.16 kg),0.921,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,HFDC 4202 EC,Wire & cable compounds,Dow,,,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,HFDC 4202 NT,Wire & cable compounds,Dow,,0.92,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,HFDD 4201 EC,Wire & cable compounds,Dow,,,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,HFDD 4201 VC,Wire & cable compounds,Dow,,0.921,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,HFDE 4201 EC,Wire & cable compounds,Dow,,0.92,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,HFDG 4201,Wire & cable compounds,Dow,,0.92,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,HFDG 4202,Wire & cable compounds,Dow,,,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,HFDK 0587 BK,Wire & cable compounds,Dow,,,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,HFDK 0587 BK S,Wire & cable compounds,Dow,,,Cable extrusion,POWER CABLE,wire-cable,On request
+grade,LDPE (XLPE) DFDA 6451 NT,Wire & cable compounds,Dow,,,Cable extrusion,LT POWER CABLE INSULATION,wire-cable,On request
+grade,LDPE (XLPE) DFDB 5451 NT,Wire & cable compounds,Dow,1.5,0.922,Cable extrusion,LT POWER CABLE INSULATION,wire-cable,On request
+grade,LDPE (XLPE) DFDB 5480 NT,Wire & cable compounds,Dow,3,0.93,Cable extrusion,LT POWER CABLE INSULATION,wire-cable,On request
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  var SEGMENTS = [
+    {key:'all',            label:'All'},
+    {key:'packaging',      label:'Flexible & Food Packaging'},
+    {key:'wire-cable',     label:'Wire & Cable'},
+    {key:'raffia-pvc-ep',  label:'Raffia, PVC & Engineering Plastics'},
+    {key:'others',         label:'Others'}
+  ];
+  // Short words that also work in ?segment= links on posters
+  var SEG_ALIAS = {packaging:'packaging',flexible:'packaging',food:'packaging',film:'packaging',
+    'wire-cable':'wire-cable',wire:'wire-cable',cable:'wire-cable',
+    'raffia-pvc-ep':'raffia-pvc-ep',raffia:'raffia-pvc-ep',pvc:'raffia-pvc-ep',ep:'raffia-pvc-ep',engineering:'raffia-pvc-ep',
+    others:'others',other:'others',all:'all'};
+
+  function $(id){return document.getElementById(id)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+  // ---- CSV (handles quotes, commas, CRLF, BOM) ----
+  function parseCSV(text){
+    text=text.replace(/^\uFEFF/,'');
+    var rows=[],row=[],f='',q=false,i,c;
+    for(i=0;i<text.length;i++){
+      c=text[i];
+      if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++} else q=false } else f+=c }
+      else if(c==='"') q=true;
+      else if(c===','){row.push(f);f=''}
+      else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n')i++; row.push(f);f=''; if(row.join('').trim()!=='')rows.push(row); row=[] }
+      else f+=c;
+    }
+    row.push(f); if(row.join('').trim()!=='')rows.push(row);
+    var head=rows.shift().map(function(h){return h.trim().toLowerCase()});
+    return rows.map(function(r){var o={};head.forEach(function(h,j){o[h]=(r[j]||'').trim()});return o});
+  }
+
+  var raw=parseCSV($('product-data').textContent.trim());
+  var PRODUCTS=raw.map(function(r,idx){
+    var fam=(r.display||'').toLowerCase()==='family';
+    var segs=(r.segments||'others').split('|').map(function(s){return SEG_ALIAS[s.trim().toLowerCase()]||'others'});
+    return {
+      id:idx, family:fam, name:r.name, type:r.polymer_type,
+      brand: r.brand, mfi: fam?'':r.mfi, density: fam?'':r.density,
+      process:r.process, app:r.application, segs:segs,
+      inStock:/^in/i.test(r.stock||''),
+      hay:[r.name,r.polymer_type,r.brand,r.process,r.application].join(' ').toLowerCase()
+    };
+  }).filter(function(p){return p.name});
+
+  // ---- State (read from URL so poster QRs can pre-filter later) ----
+  var params=new URLSearchParams(location.search);
+  var state={
+    seg: SEG_ALIAS[(params.get('segment')||'all').toLowerCase()]||'all',
+    type: params.get('type')||'all',
+    q: params.get('q')||'',
+    stock: params.get('stock')==='1'
+  };
+  var SOURCE=params.get('src')||params.get('segment')||'main';
+
+  function syncURL(){
+    var p=new URLSearchParams();
+    if(state.seg!=='all')p.set('segment',state.seg);
+    if(state.type!=='all')p.set('type',state.type);
+    if(state.q)p.set('q',state.q);
+    if(state.stock)p.set('stock','1');
+    if(params.get('src'))p.set('src',params.get('src'));
+    var s=p.toString();
+    try{history.replaceState(null,'',location.pathname+(s?'?'+s:''))}catch(e){}
+  }
+
+  // ---- Filters ----
+  function renderSegChips(){
+    $('segChips').innerHTML=SEGMENTS.map(function(s){
+      return '<button class="chip'+(state.seg===s.key?' on':'')+'" data-seg="'+s.key+'">'+esc(s.label)+'</button>';
+    }).join('');
+  }
+  function renderTypeChips(){
+    var counts={};
+    PRODUCTS.forEach(function(p){ if(state.seg==='all'||p.segs.indexOf(state.seg)>-1){counts[p.type]=(counts[p.type]||0)+1} });
+    var types=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]||a.localeCompare(b)});
+    if(state.type!=='all'&&types.indexOf(state.type)<0)state.type='all';
+    $('typeChips').innerHTML='<button class="chip'+(state.type==='all'?' on':'')+'" data-type="all">All polymers</button>'+
+      types.map(function(t){return '<button class="chip'+(state.type===t?' on':'')+'" data-type="'+esc(t)+'">'+esc(t)+'</button>'}).join('');
+  }
+
+  function matches(p){
+    if(state.seg!=='all'&&p.segs.indexOf(state.seg)<0)return false;
+    if(state.type!=='all'&&p.type!==state.type)return false;
+    if(state.stock&&!p.inStock)return false;
+    if(state.q){
+      var words=state.q.toLowerCase().split(/\s+/).filter(Boolean);
+      for(var i=0;i<words.length;i++) if(p.hay.indexOf(words[i])<0) return false;
+    }
+    return true;
+  }
+
+  function spec(label,val){return val?'<dt>'+label+'</dt>':''}
+  function renderList(){
+    var list=PRODUCTS.filter(matches);
+    $('count').textContent=list.length+' of '+PRODUCTS.length+' products';
+    if(!list.length){
+      $('list').innerHTML='<div class="empty" style="grid-column:1/-1">No match in this list. We source well beyond it.<br><button data-ask="general">Ask our team</button></div>';
+      return;
+    }
+    $('list').innerHTML=list.map(function(p){
+      var specs='';
+      var cells=[['MFI',p.mfi],['Density',p.density],['Process',p.process]].filter(function(x){return x[1]});
+      if(cells.length){
+        specs='<dl class="specs" style="grid-template-columns:'+cells.map(function(){return 'auto'}).join(' ')+'">'+
+          cells.map(function(x){return '<dt>'+x[0]+'</dt>'}).join('')+
+          cells.map(function(x){return '<dd>'+esc(x[1])+'</dd>'}).join('')+'</dl>';
+      }
+      return '<article class="card">'+
+        '<div class="card-h"><div><div class="name">'+esc(p.name)+'</div>'+
+        '<div class="sub"><span class="type">'+esc(p.type)+'</span>'+(p.brand?' · '+esc(p.brand):'')+'</div></div>'+
+        '<span class="stock '+(p.inStock?'in':'req')+'">'+(p.inStock?'In stock':'On request')+'</span></div>'+
+        specs+
+        (p.app?'<div class="app">'+esc(p.app)+'</div>':'')+
+        '<button class="cta" data-ask="'+p.id+'">Request TDS / Price</button>'+
+      '</article>';
+    }).join('');
+  }
+
+  function renderAll(){renderSegChips();renderTypeChips();renderList();syncURL();
+    $('clearQ').style.display=state.q?'block':'none';}
+
+  // ---- Contact ----
+  function productLabel(p){return p? p.name+' ('+p.type+')' : ''}
+  function message(p,lead){
+    var lines=['Hi Lila Polymers, I found you at '+CONFIG.eventLine+'.'];
+    lines.push(p? 'Please share the TDS and price for: '+productLabel(p)+'.' : 'I would like to talk to your team about my requirement.');
+    if(lead){
+      lines.push('Name: '+lead.name,'Company: '+lead.company);
+      if(lead.city)lines.push('City: '+lead.city);
+      if(lead.note)lines.push('Note: '+lead.note);
+    }
+    return lines.join('\n');
+  }
+  function openWhatsApp(p,lead){
+    location.href='https://wa.me/'+CONFIG.whatsappNumber.replace(/\D/g,'')+'?text='+encodeURIComponent(message(p,lead));
+  }
+  function openEmail(p){
+    var subj=p?'TDS / price request: '+p.name:'Enquiry from '+CONFIG.eventLine;
+    location.href='mailto:'+CONFIG.email+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(message(p)+'\n\nName:\nCompany:\nPhone:\nCity:');
+  }
+
+  var current=null;
+  function ask(p){
+    var m=CONFIG.contactMethod;
+    if(m==='whatsapp')return openWhatsApp(p);
+    if(m==='email')return openEmail(p);
+    openForm(p);
+  }
+
+  function openForm(p){
+    current=p;
+    $('formFor').textContent=p?productLabel(p):'General enquiry';
+    $('fErr').textContent='';
+    try{var saved=JSON.parse(localStorage.getItem('lila_lead')||'null');
+      if(saved){['Name','Company','Phone','City'].forEach(function(k){if(!$('f'+k).value)$('f'+k).value=saved[k.toLowerCase()]||''})}
+    }catch(e){}
+    $('fSubmit').textContent=CONFIG.contactMethod==='form+whatsapp'?'Send on WhatsApp':'Send request';
+    $('sheetBg').classList.add('open');$('sheetBg').setAttribute('aria-hidden','false');
+  }
+  function closeForm(){$('sheetBg').classList.remove('open');$('sheetBg').setAttribute('aria-hidden','true')}
+
+  function fsValue(v){return {stringValue:String(v||'')}}
+  function saveLead(lead,p){
+    var s=CONFIG.leadStore;
+    if(!s.projectId||!s.apiKey)return Promise.reject(new Error('Lead store not set up'));
+    var url='https://firestore.googleapis.com/v1/projects/'+s.projectId+'/databases/(default)/documents/'+s.collection+'?key='+s.apiKey;
+    var body={fields:{
+      name:fsValue(lead.name),company:fsValue(lead.company),phone:fsValue(lead.phone),
+      city:fsValue(lead.city),note:fsValue(lead.note),
+      product:fsValue(p?p.name:'General enquiry'),polymer_type:fsValue(p?p.type:''),
+      source:fsValue(SOURCE),event:fsValue(CONFIG.eventLine),
+      created_at:{timestampValue:new Date().toISOString()}
+    }};
+    return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){if(!r.ok)throw new Error('Save failed '+r.status)});
+  }
+
+  $('leadForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var lead={name:$('fName').value.trim(),company:$('fCompany').value.trim(),phone:$('fPhone').value.trim(),
+      city:$('fCity').value.trim(),note:$('fNote').value.trim()};
+    if(!lead.name||!lead.company||lead.phone.replace(/\D/g,'').length<8){
+      $('fErr').textContent='Please add your name, company and a valid mobile number.';return;
+    }
+    try{localStorage.setItem('lila_lead',JSON.stringify({name:lead.name,company:lead.company,phone:lead.phone,city:lead.city}))}catch(err){}
+    var p=current, btn=$('fSubmit'); btn.disabled=true; btn.textContent='Sending…';
+    saveLead(lead,p).then(function(){
+      closeForm();
+      if(CONFIG.contactMethod==='form+whatsapp')openWhatsApp(p,lead);
+      else toast('Thank you. Our team will contact you shortly.');
+    }).catch(function(){
+      // Never lose the lead: fall back to WhatsApp with the details filled in
+      closeForm(); openWhatsApp(p,lead);
+    }).then(function(){btn.disabled=false;btn.textContent='Send request'});
+  });
+  $('fCancel').addEventListener('click',closeForm);
+  $('sheetBg').addEventListener('click',function(e){if(e.target===this)closeForm()});
+
+  function toast(t){var el=$('toast');el.textContent=t;el.style.display='block';setTimeout(function(){el.style.display='none'},3500)}
+
+  // ---- Events ----
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-seg],[data-type],[data-ask]'); if(!b)return;
+    if(b.hasAttribute('data-seg')){state.seg=b.getAttribute('data-seg');renderAll();window.scrollTo({top:document.querySelector('.controls').offsetTop,behavior:'smooth'})}
+    else if(b.hasAttribute('data-type')){state.type=b.getAttribute('data-type');renderAll()}
+    else{var a=b.getAttribute('data-ask');ask(a==='general'?null:PRODUCTS[+a])}
+  });
+  var t;
+  $('q').addEventListener('input',function(){var v=this.value;clearTimeout(t);t=setTimeout(function(){state.q=v.trim();renderTypeChips();renderList();syncURL();$('clearQ').style.display=state.q?'block':'none'},120)});
+  $('clearQ').addEventListener('click',function(){$('q').value='';state.q='';renderAll();$('q').focus()});
+  $('stockOnly').addEventListener('change',function(){state.stock=this.checked;renderAll()});
+  $('talkBtn').addEventListener('click',function(){ask(null)});
+
+  // ---- Init ----
+  $('eventLine').textContent=CONFIG.eventLine;
+  $('q').value=state.q; $('stockOnly').checked=state.stock;
+  if(CONFIG.pdfUrl){$('pdfBtn').href=CONFIG.pdfUrl}else{$('pdfBtn').style.display='none'}
+  renderAll();
+})();
+</script>
 </body>
 </html>
